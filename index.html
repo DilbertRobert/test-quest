@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+<title>Questionnaire Médical</title>
+<style>
+  :root {
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --primary: #1a56db;
+    --primary-light: #e1effe;
+    --text: #111827;
+    --muted: #4b5563;
+    --border: #d1d5db;
+    --success: #059669;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 8px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+  }
+  .container {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Bandeau haut fixe */
+  .top-sticky {
+    position: sticky;
+    top: 4px;
+    z-index: 10;
+    background: var(--card);
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .prog-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 0.78rem;
+  }
+  .prog-label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .bar-bg {
+    height: 6px;
+    background: #e5e7eb;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--primary);
+    transition: width 0.2s ease;
+  }
+  .bar-fill.sub { background: #3b82f6; }
+
+  /* Navigation */
+  .nav-bar { display: flex; gap: 8px; }
+  .btn {
+    padding: 10px 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    flex: 1;
+  }
+  .btn-prev { background: #e5e7eb; color: var(--text); flex: 0.45; }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn-next:disabled { background: #9ca3af; cursor: not-allowed; }
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+  .btn-outline {
+    background: #fff;
+    border: 1.5px solid var(--primary);
+    color: var(--primary);
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+  .btn-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .btn-row-2 .btn-outline { margin-bottom: 0; font-size: 0.85rem; padding: 9px 6px; }
+
+  /* Carte principale */
+  .card {
+    background: var(--card);
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .q-header {
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .q-theme {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .q-num {
+    font-size: 0.8rem;
+    color: var(--muted);
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .q-text {
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.32;
+    margin: 6px 0 12px 0;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 6px; }
+  .opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 0.96rem;
+    line-height: 1.25;
+    text-align: left;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .opt-btn.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    font-weight: 600;
+  }
+  .radio-circle {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .opt-btn.selected .radio-circle { border-color: var(--primary); }
+  .opt-btn.selected .radio-circle::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+
+  /* Page de garde */
+  .id-box {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .id-box-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 0.95rem;
+  }
+  .id-box-row:last-child { border-bottom: none; }
+  .field-group { margin-bottom: 10px; }
+  .field-group label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .field-group input {
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+  }
+
+  /* Tableau récapitulatif en clair */
+  .recap-section {
+    margin-top: 10px;
+    border-top: 1px solid #e5e7eb;
+    padding-top: 8px;
+  }
+  .recap-quest-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 8px 0 4px 0;
+    text-transform: uppercase;
+  }
+  .recap-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 4px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .recap-item:hover { background: #eff6ff; border-color: #93c5fd; }
+  .recap-q { color: var(--muted); flex: 1; }
+  .recap-a { font-weight: 600; color: var(--text); text-align: right; max-width: 45%; }
+
+  @media (orientation: landscape) and (max-height: 520px) {
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .opt-btn { padding: 8px 10px; font-size: 0.9rem; }
+  }
+
+  .banner {
+    background: #fef3c7;
+    color: #92400e;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .banner button {
+    background: none;
+    border: 1px solid #92400e;
+    color: #92400e;
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 0.78rem;
+  }
+  pre {
+    background: #f3f4f6;
+    padding: 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* Mise en page dédiée à l'impression / PDF */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .top-sticky, .no-print, .banner, details { display: none !important; }
+    .card { border: none; padding: 0; }
+    .recap-item { border: none; border-bottom: 1px solid #ddd; background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div id="restore-banner" class="banner" style="display:none;">
+    <span>Saisie précédente restaurée.</span>
+    <button onclick="resetAll()">Effacer</button>
+  </div>
+
+  <div class="top-sticky" id="top-bar"></div>
+  <div class="card" id="main-card"></div>
+</div>
+
+<script type="application/json" id="config-data">
+{
+  "studyId": "PROTO_PSY_2026_V3",
+  "studyTitle": "Évaluation Clinique Initiale",
+  "defaultRecipient": "secretariat.psy@exemple-hopital.fr",
+  "questionnaires": [
+    {
+      "id": "PHQ_MINI",
+      "title": "Humeur (15 derniers jours)",
+      "conditional": false,
+      "questions": [
+        {
+          "id": "phq1",
+          "short": "Intérêt / plaisir",
+          "text": "Avez-vous ressenti peu d'intérêt ou de plaisir à faire les choses ?",
+          "options": [
+            { "val": 0, "label": "0 - Jamais" },
+            { "val": 1, "label": "1 - Plusieurs jours" },
+            { "val": 2, "label": "2 - Plus de la moitié du temps" },
+            { "val": 3, "label": "3 - Presque tous les jours" }
+          ]
+        },
+        {
+          "id": "phq2",
+          "short": "Tristesse / découragement",
+          "text": "Vous êtes-vous senti(e) triste, déprimé(e) ou désespéré(e) ?",
+          "options": [
+            { "val": 0, "label": "0 - Jamais" },
+            { "val": 1, "label": "1 - Plusieurs jours" },
+            { "val": 2, "label": "2 - Plus de la moitié du temps" },
+            { "val": 3, "label": "3 - Presque tous les jours" }
+          ]
+        },
+        {
+          "id": "phq9_alerte",
+          "short": "Idées noires",
+          "text": "Avez-vous pensé qu'il vaudrait mieux mourir ou envisagé de vous faire du mal ?",
+          "options": [
+            { "val": 0, "label": "0 - Jamais" },
+            { "val": 1, "label": "1 - Plusieurs jours" },
+            { "val": 2, "label": "2 - Plus de la moitié du temps" },
+            { "val": 3, "label": "3 - Presque tous les jours" }
+          ],
+          "trigger": { "minVal": 1, "activateQuestionnaire": "SAFE_COMP" }
+        }
+      ]
+    },
+    {
+      "id": "GAD_MINI",
+      "title": "Anxiété et tension",
+      "conditional": false,
+      "questions": [
+        {
+          "id": "gad1",
+          "short": "Nervosité / anxiété",
+          "text": "Vous êtes-vous senti(e) nerveux(se), anxieux(se) ou très tendu(e) ?",
+          "options": [
+            { "val": 0, "label": "0 - Jamais" },
+            { "val": 1, "label": "1 - Plusieurs jours" },
+            { "val": 2, "label": "2 - Plus de la moitié du temps" },
+            { "val": 3, "label": "3 - Presque tous les jours" }
+          ]
+        },
+        {
+          "id": "gad2",
+          "short": "Inquiétudes incontrôlables",
+          "text": "Avez-vous été incapable d'arrêter de vous inquiéter ?",
+          "options": [
+            { "val": 0, "label": "0 - Jamais" },
+            { "val": 1, "label": "1 - Plusieurs jours" },
+            { "val": 2, "label": "2 - Plus de la moitié du temps" },
+            { "val": 3, "label": "3 - Presque tous les jours" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SAFE_COMP",
+      "title": "Complément Sécurité",
+      "conditional": true,
+      "questions": [
+        {
+          "id": "safe1",
+          "short": "Présence aujourd'hui",
+          "text": "Ces pensées sont-elles présentes aujourd'hui même ?",
+          "options": [
+            { "val": 0, "label": "0 - Non, pas aujourd'hui" },
+            { "val": 1, "label": "1 - Oui, de façon passagère" },
+            { "val": 2, "label": "2 - Oui, de façon persistante" }
+          ]
+        },
+        {
+          "id": "safe2",
+          "short": "Personne ressource",
+          "text": "Avez-vous un proche ou un soignant joignable en cas de besoin ?",
+          "options": [
+            { "val": 1, "label": "1 - Oui" },
+            { "val": 0, "label": "0 - Non" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+const config = JSON.parse(document.getElementById('config-data').textContent);
+const STORAGE_KEY = 'draft_' + config.studyId;
+
+// Extraction des paramètres depuis #pwd=...&to=...&num=...&nom=...&prenom=...
+function getHashParams() {
+  const hash = window.location.hash.substring(1);
+  const params = new URLSearchParams(hash);
+  return {
+    pwd: params.get('pwd') || '',
+    to: params.get('to') || config.defaultRecipient,
+    num: params.get('num') || '',
+    nom: params.get('nom') || '',
+    prenom: params.get('prenom') || ''
+  };
+}
+const urlParams = getHashParams();
+const isPrefilled = Boolean(urlParams.num && urlParams.nom && urlParams.prenom);
+
+if (window.location.hash) {
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+}
+
+let state = {
+  screen: 'intro',
+  editIdentity: !isPrefilled,
+  patient: {
+    numero: urlParams.num,
+    nom: urlParams.nom,
+    prenom: urlParams.prenom
+  },
+  answers: {},
+  activeIds: [],
+  qIdx: 0,
+  stepIdx: 0
+};
+
+function init() {
+  const baseQuests = config.questionnaires.filter(q => !q.conditional).map(q => q.id);
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      // Si un lien avec un nouveau numéro patient est ouvert, on écrase l'ancien brouillon
+      if (urlParams.num && parsed.patient && parsed.patient.numero !== urlParams.num) {
+        state.activeIds = baseQuests;
+      } else {
+        state = parsed;
+        document.getElementById('restore-banner').style.display = 'flex';
+      }
+    } catch (e) {
+      state.activeIds = baseQuests;
+    }
+  } else {
+    state.activeIds = baseQuests;
+  }
+  evaluateTriggers();
+  render();
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function resetAll() {
+  localStorage.removeItem(STORAGE_KEY);
+  state = {
+    screen: 'intro',
+    editIdentity: !isPrefilled,
+    patient: { numero: urlParams.num, nom: urlParams.nom, prenom: urlParams.prenom },
+    answers: {},
+    activeIds: config.questionnaires.filter(q => !q.conditional).map(q => q.id),
+    qIdx: 0,
+    stepIdx: 0
+  };
+  document.getElementById('restore-banner').style.display = 'none';
+  render();
+}
+
+function evaluateTriggers() {
+  const baseIds = config.questionnaires.filter(q => !q.conditional).map(q => q.id);
+  const triggered = new Set(baseIds);
+  config.questionnaires.forEach(q => {
+    q.questions.forEach(question => {
+      if (question.trigger) {
+        const ans = state.answers[question.id];
+        if (ans !== undefined && ans >= question.trigger.minVal) {
+          triggered.add(question.trigger.activateQuestionnaire);
+        }
+      }
+    });
+  });
+  state.activeIds = config.questionnaires.map(q => q.id).filter(id => triggered.has(id));
+}
+
+function updatePatientField(field, value) {
+  state.patient[field] = value;
+  saveState();
+  const btn = document.getElementById('btn-start');
+  if (btn) btn.disabled = !isPatientValid();
+}
+
+function isPatientValid() {
+  return state.patient.numero.trim().length > 0 &&
+         state.patient.nom.trim().length > 0 &&
+         state.patient.prenom.trim().length > 0;
+}
+
+function startQuestions() {
+  if (!isPatientValid()) return;
+  state.screen = 'questions';
+  state.qIdx = 0;
+  state.stepIdx = 0;
+  saveState();
+  render();
+}
+
+function jumpToQuestion(qIdx, stepIdx) {
+  state.qIdx = qIdx;
+  state.stepIdx = stepIdx;
+  state.screen = 'questions';
+  render();
+}
+
+function selectOption(questionId, val) {
+  state.answers[questionId] = val;
+  evaluateTriggers();
+  saveState();
+  render();
+}
+
+function nextStep() {
+  const currentQuest = config.questionnaires.find(q => q.id === state.activeIds[state.qIdx]);
+  if (state.stepIdx < currentQuest.questions.length - 1) {
+    state.stepIdx++;
+  } else if (state.qIdx < state.activeIds.length - 1) {
+    state.qIdx++;
+    state.stepIdx = 0;
+  } else {
+    state.screen = 'end';
+  }
+  saveState();
+  render();
+}
+
+function prevStep() {
+  if (state.stepIdx > 0) {
+    state.stepIdx--;
+  } else if (state.qIdx > 0) {
+    state.qIdx--;
+    const prevQuest = config.questionnaires.find(q => q.id === state.activeIds[state.qIdx]);
+    state.stepIdx = prevQuest.questions.length - 1;
+  } else {
+    state.screen = 'intro';
+  }
+  saveState();
+  render();
+}
+
+function render() {
+  if (state.screen === 'intro') renderIntro();
+  else if (state.screen === 'questions') renderQuestion();
+  else renderEndScreen();
+}
+
+function renderIntro() {
+  const btnLabel = (isPrefilled && !state.editIdentity)
+    ? 'Je confirme mon identité et je commence →'
+    : 'Commencer le questionnaire →';
+
+  document.getElementById('top-bar').innerHTML = `
+    <div style="font-weight:700; color:var(--primary); font-size:0.95rem;">${config.studyTitle}</div>
+    <div class="nav-bar">
+      <button type="button" id="btn-start" class="btn btn-next" onclick="startQuestions()" ${!isPatientValid() ? 'disabled' : ''}>
+        ${btnLabel}
+      </button>
+    </div>
+  `;
+
+  if (!state.editIdentity) {
+    document.getElementById('main-card').innerHTML = `
+      <div class="q-header">
+        <div class="q-theme">Vérification de votre identité</div>
+        <div class="q-num">Étape préalable</div>
+      </div>
+      <p style="font-size:0.9rem; color:var(--muted); margin:0 0 10px 0;">
+        Merci de vérifier que les informations pré-remplies ci-dessous correspondent bien à votre dossier :
+      </p>
+      <div class="id-box">
+        <div class="id-box-row"><span>Numéro patient :</span><strong>${state.patient.numero}</strong></div>
+        <div class="id-box-row"><span>Nom :</span><strong>${state.patient.nom.toUpperCase()}</strong></div>
+        <div class="id-box-row"><span>Prénom :</span><strong>${state.patient.prenom}</strong></div>
+      </div>
+      <button type="button" class="btn btn-outline" style="margin-bottom:0;" onclick="state.editIdentity=true; render();">
+        Corriger une information
+      </button>
+    `;
+  } else {
+    document.getElementById('main-card').innerHTML = `
+      <div class="q-header">
+        <div class="q-theme">Identification du patient</div>
+        <div class="q-num">Étape préalable</div>
+      </div>
+      <div class="field-group">
+        <label for="p-num">Numéro de patient *</label>
+        <input type="text" id="p-num" placeholder="Ex : 2026-4892" value="${state.patient.numero}" oninput="updatePatientField('numero', this.value)">
+      </div>
+      <div class="field-group">
+        <label for="p-nom">Nom *</label>
+        <input type="text" id="p-nom" placeholder="Votre nom" value="${state.patient.nom}" oninput="updatePatientField('nom', this.value)">
+      </div>
+      <div class="field-group" style="margin-bottom:0;">
+        <label for="p-prenom">Prénom *</label>
+        <input type="text" id="p-prenom" placeholder="Votre prénom" value="${state.patient.prenom}" oninput="updatePatientField('prenom', this.value)">
+      </div>
+    `;
+  }
+}
+
+function renderQuestion() {
+  const totalQ = state.activeIds.length;
+  const currentQuest = config.questionnaires.find(q => q.id === state.activeIds[state.qIdx]);
+  const totalSteps = currentQuest.questions.length;
+  const question = currentQuest.questions[state.stepIdx];
+  const currentVal = state.answers[question.id];
+
+  const pctQuest = Math.round(((state.qIdx + 1) / totalQ) * 100);
+  const pctStep = Math.round(((state.stepIdx + 1) / totalSteps) * 100);
+  const isLast = (state.qIdx === totalQ - 1 && state.stepIdx === totalSteps - 1);
+
+  document.getElementById('top-bar').innerHTML = `
+    <div class="prog-grid">
+      <div>
+        <div class="prog-label"><span>Quest. ${state.qIdx + 1}/${totalQ}</span><span>${pctQuest}%</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${pctQuest}%"></div></div>
+      </div>
+      <div>
+        <div class="prog-label"><span>Question ${state.stepIdx + 1}/${totalSteps}</span><span>${pctStep}%</span></div>
+        <div class="bar-bg"><div class="bar-fill sub" style="width:${pctStep}%"></div></div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button type="button" class="btn btn-prev" onclick="prevStep()">← Précédent</button>
+      <button type="button" class="btn btn-next" onclick="nextStep()" ${currentVal === undefined ? 'disabled' : ''}>
+        ${isLast ? 'Terminer ✓' : 'Suivant →'}
+      </button>
+    </div>
+  `;
+
+  let optionsHtml = question.options.map(opt => {
+    const sel = (currentVal === opt.val) ? 'selected' : '';
+    return `
+      <button type="button" class="opt-btn ${sel}" onclick="selectOption('${question.id}', ${opt.val})">
+        <span class="radio-circle"></span>
+        <span>${opt.label}</span>
+      </button>
+    `;
+  }).join('');
+
+  document.getElementById('main-card').innerHTML = `
+    <div class="q-header">
+      <div class="q-theme">${currentQuest.title}</div>
+      <div class="q-num">Q${state.stepIdx + 1}/${totalSteps}</div>
+    </div>
+    <div class="q-text">${question.text}</div>
+    <div class="options">${optionsHtml}</div>
+  `;
+}
+
+async function encryptPayload(text, password) {
+  if (!password) return btoa(unescape(encodeURIComponent(text)));
+  const enc = new TextEncoder();
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+    keyMaterial,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt']
+  );
+  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(text));
+  const combined = new Uint8Array(salt.length + iv.length + encrypted.byteLength);
+  combined.set(salt, 0);
+  combined.set(iv, salt.length);
+  combined.set(new Uint8Array(encrypted), salt.length + iv.length);
+  return 'ENC:' + btoa(String.fromCharCode(...combined));
+}
+
+// Génère le texte en clair complet pour le fichier .txt du patient
+function buildClearTextReport(patientObj, dateStr) {
+  let lines = [
+    `RÉCAPITULATIF QUESTIONNAIRE MÉDICAL`,
+    `Étude : ${config.studyTitle} (${config.studyId})`,
+    `Date : ${new Date(dateStr).toLocaleString('fr-FR')}`,
+    `Patient : ${patientObj.prenom} ${patientObj.nom} (N° ${patientObj.numero})`,
+    `--------------------------------------------------`
+  ];
+  state.activeIds.forEach((qId, idx) => {
+    const qObj = config.questionnaires.find(q => q.id === qId);
+    lines.push(`\n${idx + 1}. ${qObj.title.toUpperCase()}`);
+    qObj.questions.forEach((item, sIdx) => {
+      const val = state.answers[item.id];
+      const opt = item.options.find(o => o.val === val);
+      lines.push(`   Q${sIdx + 1}. ${item.text}`);
+      lines.push(`       -> Réponse : ${opt ? opt.label : 'Non répondu'}`);
+    });
+  });
+  return lines.join('\n');
+}
+
+async function renderEndScreen() {
+  document.getElementById('top-bar').innerHTML = `
+    <div class="nav-bar">
+      <button type="button" class="btn btn-prev" onclick="state.screen='questions'; render();">← Revenir aux questions</button>
+    </div>
+  `;
+
+  const nowIso = new Date().toISOString();
+  const payloadObj = {
+    study: config.studyId,
+    date: nowIso,
+    patient: {
+      numero: state.patient.numero.trim(),
+      nom: state.patient.nom.trim().toUpperCase(),
+      prenom: state.patient.prenom.trim()
+    },
+    answers: state.answers
+  };
+
+  const encoded = await encryptPayload(JSON.stringify(payloadObj), urlParams.pwd);
+  const formattedBlock = `---DEBUT-REPONSES---\n${encoded}\n---FIN-REPONSES---`;
+  const subject = encodeURIComponent(`Questionnaire ${config.studyId} - Patient ${payloadObj.patient.numero}`);
+  const body = encodeURIComponent(`Bonjour,\n\nVoici mes réponses au questionnaire :\n\n${formattedBlock}`);
+  const mailtoUrl = `mailto:${urlParams.to}?subject=${subject}&body=${body}`;
+
+  // Construction du récapitulatif HTML interactif en clair
+  let recapHtml = `<div class="recap-section"><div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">Récapitulatif de vos réponses (touchez une ligne pour modifier) :</div>`;
+  state.activeIds.forEach((qId, qIndex) => {
+    const qObj = config.questionnaires.find(q => q.id === qId);
+    recapHtml += `<div class="recap-quest-title">${qIndex + 1}. ${qObj.title}</div>`;
+    qObj.questions.forEach((item, sIndex) => {
+      const val = state.answers[item.id];
+      const opt = item.options.find(o => o.val === val);
+      recapHtml += `
+        <div class="recap-item" onclick="jumpToQuestion(${qIndex}, ${sIndex})">
+          <div class="recap-q"><strong>Q${sIndex + 1}</strong> (${item.short})</div>
+          <div class="recap-a">${opt ? opt.label : '-'}</div>
+        </div>
+      `;
+    });
+  });
+  recapHtml += `</div>`;
+
+  document.getElementById('main-card').innerHTML = `
+    <div class="q-header">
+      <div class="q-theme">Envoi des résultats</div>
+      <div class="q-num">Terminé</div>
+    </div>
+    <p style="font-size:0.9rem; margin:4px 0 10px 0;">
+      <strong>Patient :</strong> ${payloadObj.patient.prenom} ${payloadObj.patient.nom} (N° ${payloadObj.patient.numero})<br>
+      <span class="no-print"><strong>Destinataire :</strong> ${urlParams.to}</span>
+    </p>
+
+    <div class="no-print">
+      <a href="${mailtoUrl}" style="text-decoration:none;" onclick="localStorage.removeItem('${STORAGE_KEY}')">
+        <button type="button" class="btn btn-success">1. Envoyer les réponses par Mail</button>
+      </a>
+
+      <button type="button" class="btn btn-outline" id="btn-copy">2. Copier (pour Webmail sur PC)</button>
+
+      <div class="btn-row-2">
+        <button type="button" class="btn btn-outline" id="btn-txt">💾 Sauvegarder (.txt)</button>
+        <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ Imprimer / PDF</button>
+      </div>
+    </div>
+
+    ${recapHtml}
+
+    <details class="no-print" style="margin-top:10px;">
+      <summary style="cursor:pointer; font-size:0.82rem; color:var(--muted);">Voir le code chiffré envoyé</summary>
+      <pre>${formattedBlock}</pre>
+    </details>
+  `;
+
+  document.getElementById('btn-copy').onclick = () => {
+    navigator.clipboard.writeText(`Destinataire : ${urlParams.to}\nObjet : Questionnaire ${config.studyId} - Patient ${payloadObj.patient.numero}\n\n${formattedBlock}`);
+    document.getElementById('btn-copy').textContent = '✓ Copié dans le presse-papiers !';
+  };
+
+  document.getElementById('btn-txt').onclick = () => {
+    const txtContent = buildClearTextReport(payloadObj.patient, nowIso);
+    const blob = new Blob([txtContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Reponses_${payloadObj.patient.numero}_${nowIso.slice(0,10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+}
+
+init();
+</script>
+</body>
+</html>
